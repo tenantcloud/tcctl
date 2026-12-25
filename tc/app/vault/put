@@ -33,9 +33,9 @@ fi
 
 _check_bin_file vault
 _vault_authorization "$auth_type" "$name" "$pass" "$token" "$addr"
-vault kv put "$secret_path" $(egrep -v '^#' "$file") > /dev/null 2>&1
+__vault_output=$(vault kv put "$secret_path" $(egrep -v '^#' "$file") 2>&1 > /dev/null)
 _error_code=$?
 if [ "$_error_code" -gt "0" ]; then
-  __MSG="Error while put to $secret_path"
+  __MSG="Error while put to $secret_path\n$__vault_output"
   _message "$__MSG" "error" "$_error_code"
 fi
