@@ -17,6 +17,9 @@ function _vault_kv_list() {
   fi
 }
 
+# Vault's stdout is always discarded (it prints tokens and secret values); only stderr,
+# which carries the reason of a failure (expired certificate, sealed Vault, denied token),
+# is kept and shown in the error message.
 function _vault_authorization()  {
   _check_bin_file vault
   __auth_type=$1
@@ -43,27 +46,27 @@ function _vault_authorization()  {
     export VAULT_ADDR=$5
   fi
   if [[ "$__auth_type" = "userpass" ]]; then
-    vault login -method=userpass username="$__vault_name" password="$__vault_password" > /dev/null 2>&1
+    __vault_output=$(vault login -method=userpass username="$__vault_name" password="$__vault_password" 2>&1 > /dev/null)
     _error_code=$?
     if [ "$_error_code" -gt "0" ]; then
-      __MSG="Userpass authorization error"
+      __MSG="Userpass authorization error\n$__vault_output"
       _message "$__MSG" "error" "$_error_code"
     fi
   elif [[ "$__auth_type" = "token" ]]; then
-    vault login token="$__vault_token" > /dev/null 2>&1
+    __vault_output=$(vault login token="$__vault_token" 2>&1 > /dev/null)
     _error_code=$?
     if [ "$_error_code" -gt "0" ]; then
-      __MSG="Token authorization error"
+      __MSG="Token authorization error\n$__vault_output"
       _message "$__MSG" "error" "$_error_code"
     fi
   else
     VAULT_CONFIG_FILE=~/.vault-configuration
     if [ -f "$VAULT_CONFIG_FILE" ]; then
       source $VAULT_CONFIG_FILE
-      vault login -method=userpass username="$VAULT_NAME" password="$VAULT_PASSWORD" > /dev/null 2>&1
+      __vault_output=$(vault login -method=userpass username="$VAULT_NAME" password="$VAULT_PASSWORD" 2>&1 > /dev/null)
       _error_code=$?
       if [ "$_error_code" -gt "0" ]; then
-        __MSG="Config file authorization error"
+        __MSG="Config file authorization error\n$__vault_output"
         _message "$__MSG" "error" "$_error_code"
       fi
     else

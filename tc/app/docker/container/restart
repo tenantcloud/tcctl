@@ -27,7 +27,7 @@ if ( docker stats --no-stream > /dev/null 2>&1 ); then
     __error_code=$?
     _message "Start $container_name container"
     docker-compose up -d "$container_name"
-    __error_code+=$?
+    __error_code=$(( __error_code + $? ))
     if [[ $__error_code -gt "0" ]]; then
       __MSG="Error when restarting $container_name container"
       _message "$__MSG" "error" "$__error_code"
